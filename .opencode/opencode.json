@@ -1,20 +1,18 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "share": "disabled",
-  "permission": {
-    "external_directory": "deny",
-    "read": {
-      "**/*.local.env": "deny",
-      "*": "allow"
-    },
-    "edit": "ask",
-    "bash": "ask",
-    "glob": "allow",
-    "grep": "allow",
-    "task": "ask",
-    "skill": "allow",
-    "question": "allow",
-    "webfetch": "allow",
-    "websearch": "allow"
-  }
+  "permissions": [
+    { "action": "external_directory", "resource": "*", "effect": "deny" },
+    { "action": "read", "resource": "*", "effect": "allow" },
+    { "action": "read", "resource": "**/*.local.env", "effect": "deny" },
+    { "action": "edit", "resource": "*", "effect": "allow" },
+    { "action": "shell", "resource": "*", "effect": "allow" },
+    { "action": "glob", "resource": "*", "effect": "allow" },
+    { "action": "grep", "resource": "*", "effect": "allow" },
+    { "action": "subagent", "resource": "*", "effect": "allow" },
+    { "action": "skill", "resource": "*", "effect": "allow" },
+    { "action": "question", "resource": "*", "effect": "allow" },
+    { "action": "webfetch", "resource": "*", "effect": "allow" },
+    { "action": "websearch", "resource": "*", "effect": "allow" }
+  ]
 }
