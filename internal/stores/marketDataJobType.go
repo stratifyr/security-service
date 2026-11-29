@@ -49,9 +49,14 @@ func (*marketDataJobTypeStore) List(_ *gofr.Context) []MarketDataJobType {
 		LoadIndexValues,
 		LoadIndexStats,
 		BackfillIndexStats,
+		LoadUsSecurities,
 		LoadUsSecurityValues,
 		LoadUsSecurityStats,
 		BackfillUsSecurityStats,
+		LoadUsIndices,
+		LoadUsIndexValues,
+		LoadUsIndexStats,
+		BackfillUsIndexStats,
 	}
 }
 
@@ -98,7 +103,7 @@ var marketDataJobTypeValues = map[string]MarketDataJobType{ //nolint:gochecknogl
 	"LOAD_US_INDICES":            LoadUsIndices,
 	"LOAD_US_INDEX_VALUES":       LoadUsIndexValues,
 	"LOAD_US_INDEX_STATS":        LoadUsIndexStats,
-	"BACKFILL_US_INDEX_STATS":    BackfillIndexStats,
+	"BACKFILL_US_INDEX_STATS":    BackfillUsIndexStats,
 }
 
 func MarketDataJobTypeFromString(str string) (MarketDataJobType, error) {

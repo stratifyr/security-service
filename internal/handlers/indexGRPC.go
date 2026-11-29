@@ -67,6 +67,7 @@ func (h *indexGRPCHandler) Upsert(ctx *gofr.Context) (any, error) {
 func (*indexGRPCHandler) buildResponse(index *services.Index) *pb.Index {
 	var resp = &pb.Index{
 		Id:            int32(index.ID),
+		Exchange:      index.Exchange,
 		Name:          index.Name,
 		Value:         index.Value,
 		PreviousClose: index.PreviousClose,

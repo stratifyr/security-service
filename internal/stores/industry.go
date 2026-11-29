@@ -30,6 +30,7 @@ const (
 	Silver
 	Utilities
 	Metals
+	ElectronicTechnology
 )
 
 type Industry int
@@ -62,6 +63,7 @@ var industryNames = map[Industry]string{ //nolint:gochecknoglobals // static dis
 	Silver:                           "Silver",
 	Utilities:                        "Utilities",
 	Metals:                           "Metals",
+	ElectronicTechnology:             "Electronic Technology",
 }
 
 func (ex Industry) String() string {
@@ -96,6 +98,7 @@ var industryValues = map[string]Industry{ //nolint:gochecknoglobals // static re
 	"Silver":                            Silver,
 	"Utilities":                         Utilities,
 	"Metals":                            Metals,
+	"Electronic Technology":             ElectronicTechnology,
 }
 
 func IndustryFromString(str string) (Industry, error) {
