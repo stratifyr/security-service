@@ -193,5 +193,6 @@ func (*MarketHoliday) cacheInvalidations() []string {
 		SecuritiesClientCacheKey,
 		HistoricalDataClientCachePattern,
 		SecurityMetricsServerCachePattern,
+		IndexHistoricalDataClientCachePattern,
 	}
 }

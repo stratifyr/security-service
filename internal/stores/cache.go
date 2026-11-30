@@ -7,11 +7,13 @@ import (
 )
 
 const (
-	SecuritiesClientCacheKey          = "security-service:client-cache:securities"
-	HistoricalDataClientCacheKey      = "security-service:client-cache:securities:%d:historical-data"
-	HistoricalDataClientCachePattern  = "security-service:client-cache:securities:*:historical-data"
-	SecurityMetricsServerCacheKey     = "security-service:server-cache:security-metrics:date:%s"
-	SecurityMetricsServerCachePattern = "security-service:server-cache:security-metrics:date:*"
+	SecuritiesClientCacheKey              = "security-service:client-cache:securities"
+	HistoricalDataClientCacheKey          = "security-service:client-cache:securities:%d:historical-data"
+	HistoricalDataClientCachePattern      = "security-service:client-cache:securities:*:historical-data"
+	IndexHistoricalDataClientCacheKey     = "security-service:client-cache:indices:%d:historical-data"
+	IndexHistoricalDataClientCachePattern = "security-service:client-cache:indices:*:historical-data"
+	SecurityMetricsServerCacheKey         = "security-service:server-cache:security-metrics:date:%s"
+	SecurityMetricsServerCachePattern     = "security-service:server-cache:security-metrics:date:*"
 )
 
 type cacheInvalidator interface {

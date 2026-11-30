@@ -137,6 +137,8 @@ func (s *indexStatStore) Create(ctx *gofr.Context, is *IndexStat) (*IndexStat, e
 		return nil, datasource.ErrorDB{Err: err}
 	}
 
+	invalidateCache(ctx, is)
+
 	return s.Retrieve(ctx, int(id))
 }
 
@@ -150,6 +152,8 @@ func (s *indexStatStore) Update(ctx *gofr.Context, id int, is *IndexStat) (*Inde
 	if err != nil {
 		return nil, datasource.ErrorDB{Err: err}
 	}
+
+	invalidateCache(ctx, is)
 
 	return s.Retrieve(ctx, id)
 }
@@ -183,4 +187,10 @@ func (f *IndexStatFilter) buildWhereClause() (clause string, values []any) {
 	}
 
 	return clause, values
+}
+
+func (s *IndexStat) cacheInvalidations() []string {
+	return []string{
+		fmt.Sprintf(IndexHistoricalDataClientCacheKey, s.IndexID),
+	}
 }

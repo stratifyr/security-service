@@ -64,7 +64,31 @@ func (h *indexGRPCHandler) Upsert(ctx *gofr.Context) (any, error) {
 	}, nil
 }
 
-func (*indexGRPCHandler) buildResponse(index *services.Index) *pb.Index {
+func (h *indexGRPCHandler) GetHistoricalData(ctx *gofr.Context) (any, error) {
+	var payload pb.GetIndexHistoricalDataRequest
+
+	if err := ctx.Bind(&payload); err != nil {
+		return nil, err
+	}
+
+	indexStats, err := h.svc.GetHistoricalData(ctx, int(payload.IndexId))
+	if err != nil {
+		return nil, err
+	}
+
+	var resp = make([]*pb.IndexMarketData, len(indexStats))
+
+	for i := range indexStats {
+		resp[i] = h.buildMarketDataResp(indexStats[i])
+	}
+
+	return &pb.GetIndexHistoricalDataResponse{
+		MarketData: resp,
+		Total:      int32(len(indexStats)),
+	}, nil
+}
+
+func (h *indexGRPCHandler) buildResponse(index *services.Index) *pb.Index {
 	var resp = &pb.Index{
 		Id:            int32(index.ID),
 		Exchange:      index.Exchange,
@@ -102,13 +126,17 @@ func (*indexGRPCHandler) buildResponse(index *services.Index) *pb.Index {
 		return resp
 	}
 
-	resp.MarketData = &pb.IndexMarketData{
-		Date:  index.IndexStat.Date.Format(time.DateOnly),
-		Open:  index.IndexStat.Open,
-		Close: index.IndexStat.Close,
-		High:  index.IndexStat.High,
-		Low:   index.IndexStat.Low,
-	}
+	resp.MarketData = h.buildMarketDataResp(index.IndexStat)
 
 	return resp
+}
+
+func (*indexGRPCHandler) buildMarketDataResp(indexStat *services.IndexStat) *pb.IndexMarketData {
+	return &pb.IndexMarketData{
+		Date:  indexStat.Date.Format(time.DateOnly),
+		Open:  indexStat.Open,
+		Close: indexStat.Close,
+		High:  indexStat.High,
+		Low:   indexStat.Low,
+	}
 }
