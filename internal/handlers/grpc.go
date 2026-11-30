@@ -62,6 +62,10 @@ func (h *SecurityServiceGoFrGRPCHandler) GetIndices(ctx *gofr.Context) (any, err
 	return h.indexGRPCHandler.List(ctx)
 }
 
+func (h *SecurityServiceGoFrGRPCHandler) GetIndexHistoricalData(ctx *gofr.Context) (any, error) {
+	return h.indexGRPCHandler.GetHistoricalData(ctx)
+}
+
 func (h *SecurityServiceGoFrGRPCHandler) UpsertIndex(ctx *gofr.Context) (any, error) {
 	return h.indexGRPCHandler.Upsert(ctx)
 }

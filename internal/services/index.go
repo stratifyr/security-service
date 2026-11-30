@@ -11,6 +11,7 @@ import (
 type IndexService interface {
 	List(ctx *gofr.Context) ([]*Index, error)
 	Upsert(ctx *gofr.Context, payload *IndexUpsert) (*Index, error)
+	GetHistoricalData(ctx *gofr.Context, id int) ([]*IndexStat, error)
 }
 
 type Index struct {
@@ -159,6 +160,48 @@ func (s *indexService) Upsert(ctx *gofr.Context, payload *IndexUpsert) (*Index, 
 	}
 
 	return s.buildResp(index, indexStats, exchanges, securities), nil
+}
+
+func (s *indexService) GetHistoricalData(ctx *gofr.Context, id int) ([]*IndexStat, error) {
+	today := time.Now()
+	threeYearsEarlier := today.AddDate(-3, 0, 0)
+	startDate, endDate := threeYearsEarlier, today.AddDate(0, 0, -1)
+
+	if _, err := s.store.Retrieve(ctx, id); err != nil {
+		return nil, err
+	}
+
+	dateRange := &struct {
+		Start time.Time
+		End   time.Time
+	}{Start: startDate, End: endDate}
+
+	indexStats, err := s.indexStatStore.List(ctx, &stores.IndexStatFilter{IndexIDs: []int{id}, DateBetween: dateRange}, 0, 0)
+	if err != nil {
+		return nil, err
+	}
+
+	if len(indexStats) == 0 {
+		return nil, nil
+	}
+
+	var historicalData = make([]*IndexStat, len(indexStats))
+
+	for i, model := range indexStats {
+		historicalData[i] = &IndexStat{
+			ID:        model.ID,
+			IndexID:   model.IndexID,
+			Date:      model.Date,
+			Open:      model.Open,
+			Close:     model.Close,
+			High:      model.High,
+			Low:       model.Low,
+			CreatedAt: model.CreatedAt,
+			UpdatedAt: model.UpdatedAt,
+		}
+	}
+
+	return historicalData, nil
 }
 
 //nolint:gocyclo // patch logic requires multiple validations

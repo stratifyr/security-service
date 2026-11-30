@@ -5,7 +5,7 @@ go 1.26.0
 require (
 	github.com/gorilla/mux v1.8.1
 	github.com/redis/go-redis/v9 v9.21.0
-	github.com/stratifyr/security-service-proto v0.0.0-20261128093758-acab0f467438
+	github.com/stratifyr/security-service-proto v0.0.0-20261130162638-f53c9b4a058e
 	github.com/vmihailenco/msgpack/v5 v5.4.1
 	gofr.dev v1.59.0
 )
