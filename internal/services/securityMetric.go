@@ -337,7 +337,7 @@ func (s *securityMetricService) computeMetricValue(metric *Metric, securityStats
 		return value, (float64(dayStat.Volume) - value) / value
 	case stores.PTH:
 		value := s.computePTH(securityStats)
-		return value, math.Min(100, math.Max(0, 100+value)) //nolint:mnd // percentage-to-score shift
+		return value, math.Min(1, math.Max(0, (100+value)/100)) //nolint:mnd // percentage-to-score mapping
 	default:
 		return 0, 0
 	}
