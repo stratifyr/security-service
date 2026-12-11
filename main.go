@@ -66,8 +66,12 @@ func main() {
 	app.UseMiddleware(middlewares.RBAC)
 
 	app.GET("/securities", securityHandler.List)
+	app.GET("/securities/{id}/historical-data", securityHandler.GetHistoricalData)
+
 	app.GET("/indices", indexHandler.List)
+
 	app.GET("/metrics", metricHandler.List)
+
 	app.GET("/market-data-job-types", marketDataJobTypeHandler.List)
 
 	app.GET("/market-holidays", marketHolidayHandler.List)

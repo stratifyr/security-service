@@ -1,9 +1,11 @@
 package handlers
 
 import (
+	"strconv"
 	"time"
 
 	"gofr.dev/pkg/gofr"
+	"gofr.dev/pkg/gofr/http"
 	"gofr.dev/pkg/gofr/http/response"
 
 	"github.com/stratifyr/security-service/internal/services"
@@ -77,6 +79,31 @@ func (h *securityHandler) List(ctx *gofr.Context) (any, error) {
 	}}, nil
 }
 
+func (h *securityHandler) GetHistoricalData(ctx *gofr.Context) (any, error) {
+	id, err := strconv.Atoi(ctx.PathParam("id"))
+	if err != nil {
+		return nil, http.ErrorInvalidParam{Params: []string{"id"}}
+	}
+
+	historicalData, err := h.svc.GetHistoricalData(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+
+	resp := make([]*MarketData, len(historicalData))
+
+	for i := range historicalData {
+		resp[i] = buildMarketDataResp(historicalData[i])
+	}
+
+	return response.Raw{Data: map[string]any{
+		"data": resp,
+		"meta": map[string]any{
+			"total": len(historicalData),
+		},
+	}}, nil
+}
+
 func (*securityHandler) buildResp(model *services.Security) *Security {
 	resp := &Security{
 		ID:              model.ID,
@@ -105,7 +132,13 @@ func (*securityHandler) buildResp(model *services.Security) *Security {
 		return resp
 	}
 
-	resp.MarketData = &MarketData{
+	resp.MarketData = buildMarketDataResp(model.MarketData)
+
+	return resp
+}
+
+func buildMarketDataResp(model *services.MarketData) *MarketData {
+	resp := &MarketData{
 		Date:    model.SecurityStat.Date.Format(time.DateOnly),
 		Open:    model.SecurityStat.Open,
 		Close:   model.SecurityStat.Close,
@@ -116,7 +149,7 @@ func (*securityHandler) buildResp(model *services.Security) *Security {
 	}
 
 	for i := range model.SecurityMetrics {
-		resp.MarketData.Metrics[i] = &MarketDataMetric{
+		resp.Metrics[i] = &MarketDataMetric{
 			ID:              model.SecurityMetrics[i].Metric.ID,
 			Name:            model.SecurityMetrics[i].Metric.Name,
 			Type:            model.SecurityMetrics[i].Metric.Type.String(),
