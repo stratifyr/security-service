@@ -326,12 +326,6 @@ func (s *securityMetricService) computeMetricValue(metric *Metric, securityStats
 	case stores.SMA:
 		value := s.computeSMA(securityStats)
 		return value, (dayStat.Close - value) / value
-	case stores.EMA:
-		k := 2.0 / float64(len(securityStats)+1)
-		smaSeed := s.computeSMA(securityStats)
-		value := s.computeEMA(k, smaSeed, securityStats)
-
-		return value, (dayStat.Close - value) / value
 	case stores.ROC:
 		value := s.computeROC(securityStats)
 		return value, value / 100 //nolint:mnd // percentage divisor
@@ -341,6 +335,9 @@ func (s *securityMetricService) computeMetricValue(metric *Metric, securityStats
 	case stores.VMA:
 		value := s.computeVMA(securityStats)
 		return value, (float64(dayStat.Volume) - value) / value
+	case stores.PTH:
+		value := s.computePTH(securityStats)
+		return value, math.Min(100, math.Max(0, 100+value)) //nolint:mnd // percentage-to-score shift
 	default:
 		return 0, 0
 	}
@@ -357,21 +354,6 @@ func (*securityMetricService) computeSMA(lastNStats []*stores.SecurityStat) floa
 	}
 
 	return sumPrice / float64(n)
-}
-
-func (*securityMetricService) computeEMA(k, seeder float64, lastNStats []*stores.SecurityStat) float64 {
-	n := len(lastNStats)
-	if n == 0 {
-		return 0
-	}
-
-	ema := seeder
-
-	for i := n - 1; i >= 0; i-- {
-		ema = lastNStats[i].Close*k + ema*(1-k)
-	}
-
-	return ema
 }
 
 func (*securityMetricService) computeROC(lastNStats []*stores.SecurityStat) float64 {
@@ -411,6 +393,26 @@ func (*securityMetricService) computeVMA(lastNStats []*stores.SecurityStat) floa
 	}
 
 	return sumVolume / float64(n)
+}
+
+func (*securityMetricService) computePTH(lastNStats []*stores.SecurityStat) float64 {
+	if len(lastNStats) == 0 {
+		return 0
+	}
+
+	high := lastNStats[0].High
+
+	for _, stat := range lastNStats[1:] {
+		if stat.High > high {
+			high = stat.High
+		}
+	}
+
+	if high == 0 {
+		return 0
+	}
+
+	return ((lastNStats[0].Close - high) / high) * 100 //nolint:mnd // percentage multiplier
 }
 
 func getMaxPeriod(metrics []*Metric) int {

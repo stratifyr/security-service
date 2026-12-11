@@ -2,20 +2,20 @@ package stores
 
 const (
 	SMA MetricType = iota
-	EMA
 	ROC
 	ATR
 	VMA
+	PTH
 )
 
 type MetricType int
 
 var metricTypeNames = map[MetricType]string{ //nolint:gochecknoglobals // static display-name lookup
 	SMA: "SMA",
-	EMA: "EMA",
 	ROC: "ROC",
 	ATR: "ATR",
 	VMA: "VMA",
+	PTH: "PTH",
 }
 
 func (m MetricType) String() string {
